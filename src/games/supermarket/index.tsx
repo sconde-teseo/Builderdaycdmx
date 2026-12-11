@@ -10,7 +10,7 @@ import {
 import { QUIZ } from "./questions";
 import { Bars, Donut, LineChart, fmt } from "./charts";
 
-type Phase = "quiz" | "alloc" | "spin" | "result" | "final";
+type Phase = "intro" | "quiz" | "alloc" | "spin" | "result" | "final";
 
 const CSS = `
 @keyframes smFloat { 0%{opacity:0;transform:translateY(10px) scale(.8)} 20%{opacity:1} 100%{opacity:0;transform:translateY(-46px) scale(1.25)} }
@@ -63,7 +63,7 @@ const money = (n: number) => `${sign(n)}${fmt(Math.abs(n))}`;
 export default function Game({ roomCode, onFinish }: GameProps) {
   const [seed] = useState(() => roomCode || `solo-${Math.random().toString(36).slice(2, 8)}`);
   const [game, setGame] = useState<GameState>(() => newGame(seed));
-  const [phase, setPhase] = useState<Phase>("quiz");
+  const [phase, setPhase] = useState<Phase>("intro");
   const [weights, setWeights] = useState<Weights>(equalWeights());
   const [picked, setPicked] = useState<number | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -153,6 +153,31 @@ export default function Game({ roomCode, onFinish }: GameProps) {
         </div>
       </header>
 
+      {phase === "intro" && (
+        <section className="sm-pop mx-auto max-w-xl rounded-2xl border border-fuchsia-500/40 bg-slate-900 p-5 text-center">
+          <h2 className="text-xl font-black text-fuchsia-300">¿Cómo se juega?</h2>
+          <p className="mt-1 text-sm text-slate-400">Empiezas con {fmt(START_CAPITAL)}. Son {TOTAL_ROUNDS} rondas, cada una con 3 pasos:</p>
+          <ol className="mt-4 space-y-3 text-left">
+            <li className="flex items-center gap-3 rounded-xl bg-slate-800 p-3">
+              <span className="text-3xl">🧠</span>
+              <span><b className="text-cyan-300">1. Responde</b><span className="block text-sm text-slate-300">Una pregunta rápida. Si aciertas, ganas una pista.</span></span>
+            </li>
+            <li className="flex items-center gap-3 rounded-xl bg-slate-800 p-3">
+              <span className="text-3xl">🛒</span>
+              <span><b className="text-fuchsia-300">2. Reparte tu dinero</b><span className="block text-sm text-slate-300">Mueve las barras para decidir cuánto pones en cada góndola.</span></span>
+            </li>
+            <li className="flex items-center gap-3 rounded-xl bg-slate-800 p-3">
+              <span className="text-3xl">🎲</span>
+              <span><b className="text-amber-300">3. Mira qué pasa</b><span className="block text-sm text-slate-300">Sale un evento al azar y ves cuánto ganas o pierdes.</span></span>
+            </li>
+          </ol>
+          <p className="mt-3 text-xs text-slate-400">Truco: no pongas todo en una sola góndola.</p>
+          <button onClick={() => setPhase("quiz")} className="mt-4 w-full rounded-xl bg-fuchsia-500 py-3 text-lg font-black text-white hover:bg-fuchsia-400">
+            ¡Empezar!
+          </button>
+        </section>
+      )}
+
       {phase === "quiz" && (
         <section className="sm-pop mx-auto max-w-xl rounded-2xl border border-cyan-500/40 bg-slate-900 p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">🧠 Pregunta relámpago · acierta y gana una pista</p>
@@ -189,6 +214,7 @@ export default function Game({ roomCode, onFinish }: GameProps) {
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-2xl border border-fuchsia-500/30 bg-slate-900 p-4">
             <h2 className="text-lg font-black text-fuchsia-300">Reparte tu capital en las góndolas</h2>
+            <p className="mt-1 text-sm text-slate-400">Mueve las barras. Siempre suman 100%: si subes una, bajan las demás.</p>
             {hint && <p className="mt-2 rounded-lg border border-amber-400/60 bg-amber-950/40 p-2 text-xs text-amber-200">🎁 {hint}</p>}
             <div className="mt-3 space-y-3">
               {ASSETS.map((a) => (
@@ -226,9 +252,12 @@ export default function Game({ roomCode, onFinish }: GameProps) {
                 <Donut weights={weights} />
                 <div className="flex-1"><Bars weights={weights} /></div>
               </div>
+              <p className={`mt-3 rounded-lg px-3 py-2 text-center text-sm font-bold ${stats.risk < 0.08 ? "bg-emerald-900/40 text-emerald-300" : stats.risk < 0.15 ? "bg-amber-900/40 text-amber-300" : "bg-rose-900/40 text-rose-300"}`}>
+                {stats.risk < 0.08 ? "🟢 Tranquilo: ganas poco, pero casi no te arriesgas" : stats.risk < 0.15 ? "🟡 Moderado: buen balance entre ganar y arriesgar" : "🔴 Arriesgado: puedes ganar mucho o perder mucho"}
+              </p>
             </div>
-            <div className="rounded-2xl border border-emerald-500/30 bg-slate-900 p-4">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-300">Esperanza matemática</h3>
+            <details className="rounded-2xl border border-emerald-500/30 bg-slate-900 p-4">
+              <summary className="cursor-pointer text-sm font-bold uppercase tracking-widest text-emerald-300">📊 Ver los números (opcional)</summary>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <Stat label="Valor esperado" value={`${(stats.ev - 1) * 100 >= 0 ? "+" : ""}${((stats.ev - 1) * 100).toFixed(1)}%`} sub={money(game.capital * (stats.ev - 1))} good={stats.ev >= 1} />
                 <Stat label="Riesgo (±)" value={`${(stats.risk * 100).toFixed(1)}%`} sub={`${Math.round(stats.pLoss * 100)}% de perder`} good={stats.risk < 0.12} />
@@ -237,9 +266,9 @@ export default function Game({ roomCode, onFinish }: GameProps) {
               <p className="mt-2 text-xs text-slate-400">
                 Todo igual (⚖️): {((eqStats.ev - 1) * 100).toFixed(1)}% esperado, riesgo ±{(eqStats.risk * 100).toFixed(1)}%. Compara y decide si el extra de riesgo te paga.
               </p>
-            </div>
-            <div className="rounded-2xl border border-amber-500/30 bg-slate-900 p-4">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-amber-300">🎲 Posibles eventos</h3>
+            </details>
+            <details className="rounded-2xl border border-amber-500/30 bg-slate-900 p-4">
+              <summary className="cursor-pointer text-sm font-bold uppercase tracking-widest text-amber-300">🎲 Posibles eventos</summary>
               <ul className="mt-2 space-y-1">
                 {EVENTS.map((e) => (
                   <li key={e.id} className="flex items-center gap-2 text-xs">
@@ -250,7 +279,7 @@ export default function Game({ roomCode, onFinish }: GameProps) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
             {game.history.length > 0 && (
               <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
                 <h3 className="text-sm font-bold uppercase tracking-widest text-slate-300">Tu capital por ronda</h3>
