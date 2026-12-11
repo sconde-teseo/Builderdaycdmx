@@ -18,6 +18,7 @@ export interface GameResult {
   finalCapital?: number; // capital final simulado, si aplica
   insights: string[]; // 2-4 frases "qué pasó y por qué" para el cierre educativo
   playedAt: string; // ISO
+  player?: string; // lo rellena GameShell
 }
 
 /** Props que recibe el componente raíz de cada juego. */

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games";
+import RoomBox from "@/components/RoomBox";
+import Leaderboard from "@/components/Leaderboard";
 
 export default function Home() {
   return (
@@ -28,6 +30,8 @@ export default function Home() {
           </Link>
         ))}
       </section>
+      <RoomBox />
+      <div className="mt-6"><Leaderboard /></div>
     </main>
   );
 }
