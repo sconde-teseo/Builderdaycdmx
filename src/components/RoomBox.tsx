@@ -8,16 +8,19 @@ export default function RoomBox() {
   const [code, setCode] = useState("");
   const valid = cleanRoom(code);
   return (
-    <section className="mt-8 rounded-2xl border border-slate-700 bg-slate-900 p-5 text-center">
-      <h2 className="text-xl font-bold">👥 Juega con amigos</h2>
-      <p className="mt-1 text-sm text-slate-400">Crea una sala y comparte el código, o entra con el de un amigo.</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <button className="rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-slate-950"
-          onClick={() => router.push(`/sala/${newRoomCode()}`)}>Crear sala</button>
+    <section className="glass mx-auto max-w-xl rounded-3xl p-6 text-center">
+      <p className="text-sm text-slate-400">Crea una sala y comparte el código, o entra con el de un amigo.</p>
+      <button className="btn-grad mt-5 w-full rounded-xl py-3 text-lg"
+        onClick={() => router.push(`/sala/${newRoomCode()}`)}>Crear sala</button>
+      <div className="my-4 flex items-center gap-3 text-xs text-slate-500">
+        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />o
+        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
+      </div>
+      <div className="flex justify-center gap-2">
         <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8}
-          placeholder="CÓDIGO" className="w-32 rounded-lg bg-slate-800 p-2 text-center tracking-widest"
+          placeholder="CÓDIGO" className="glass w-36 rounded-xl p-3 text-center tracking-widest outline-none focus:border-emerald-400/60"
           onKeyDown={(e) => e.key === "Enter" && valid && router.push(`/sala/${valid}`)} />
-        <button disabled={!valid} className="rounded-lg bg-slate-700 px-5 py-2 disabled:opacity-40"
+        <button disabled={!valid} className="btn-soft rounded-xl px-6 py-3 font-semibold"
           onClick={() => valid && router.push(`/sala/${valid}`)}>Entrar</button>
       </div>
     </section>

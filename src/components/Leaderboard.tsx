@@ -31,13 +31,13 @@ export default function Leaderboard({
     .slice(0, 10);
 
   return (
-    <section className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
+    <section className="glass rounded-3xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">🏆 Ranking {room ? `· sala ${room}` : "global"}</h3>
         <div className="flex gap-1 text-xs">
           {(["all", ...GAMES.map((g) => g.id)] as const).map((id) => (
             <button key={id} onClick={() => setFilter(id)}
-              className={`rounded-full px-3 py-1 ${filter === id ? "bg-emerald-500 text-slate-950" : "bg-slate-800"}`}>
+              className={`rounded-full px-3 py-1 ${filter === id ? "btn-grad" : "btn-soft"}`}>
               {id === "all" ? "Todos" : GAMES.find((g) => g.id === id)!.emoji}
             </button>
           ))}
@@ -50,7 +50,7 @@ export default function Leaderboard({
         {rows === null && <li className="text-sm text-slate-400">Cargando…</li>}
         {rows && shown.length === 0 && <li className="text-sm text-slate-400">Aún no hay partidas. ¡Sé el primero!</li>}
         {shown.map((r, i) => (
-          <li key={i} className="flex items-center justify-between rounded-lg bg-slate-800 px-3 py-2 text-sm">
+          <li key={i} className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2 text-sm">
             <span>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}.`} {r.player} <span className="text-slate-500">{GAMES.find((g) => g.id === r.game)?.emoji}</span></span>
             <b className="text-emerald-400">{r.score}</b>
           </li>

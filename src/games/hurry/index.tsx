@@ -193,12 +193,12 @@ export default function Game({ onFinish }: GameProps) {
         s.value -= loss;
         s.cashLoss += loss;
         s.cashLossPct = 10;
-        toast(`📉 Tu efectivo perdió 10% de poder de compra: -${money(loss)}.`);
+        toast(`📉 Tu dinero guardado en efectivo ya alcanza para menos cosas: -${money(loss)}.`);
         sound.beep(150, 0.25, "sawtooth");
       } else {
         s.hedged = true;
         s.value *= 1.03;
-        toast("🛡️ Tu dinero invertido le ganó a la inflación. Sin pérdida de poder de compra.");
+        toast("🛡️ Tu dinero estaba trabajando y te siguió alcanzando para lo mismo. No perdiste nada.");
         sound.beep(880, 0.15);
       }
     } else if (s.event === "offer") {
@@ -208,11 +208,11 @@ export default function Game({ onFinish }: GameProps) {
         s.value -= amount;
         const lost = amount * grow - amount; // crecimiento futuro que no tendrás
         s.withdrew = { year: s.year + 1, amount, lost: lost + fee };
-        toast(`💸 Retiraste ${money(amount)} (comisión ${money(fee)}). Habrías tenido ${money(amount * grow)} al final.`, 6000);
+        toast(`💸 Sacaste ${money(amount)} (te cobraron ${money(fee)}). Si lo dejabas, habrías tenido ${money(amount * grow)} al final.`, 6000);
         sound.beep(140, 0.3, "sawtooth");
       } else {
         s.keptOffer = true;
-        toast(`💪 Resististe. Esos ${money(amount)} llegarán a ~${money(amount * grow)} si los dejas trabajar.`, 6000);
+        toast(`💪 ¡Aguantaste! Esos ${money(amount)} llegarán a ~${money(amount * grow)} si los dejas crecer.`, 6000);
         sound.beep(880, 0.15);
       }
     } else {
@@ -221,7 +221,7 @@ export default function Game({ onFinish }: GameProps) {
         s.value = Math.max(0, s.value - cost);
         s.antPaid += cost;
         s.antLost += cost * grow - cost;
-        toast(`☕ -${money(cost)}. Parece poco, pero invertido serían ${money(cost * grow)}.`, 5500);
+        toast(`☕ -${money(cost)}. Parece poco, pero ahorrado serían ${money(cost * grow)}.`, 5500);
         sound.beep(200, 0.2, "triangle");
       } else {
         toast(`✅ Café de casa. Tus ${money(cost)} siguen trabajando.`);
@@ -312,20 +312,20 @@ export default function Game({ onFinish }: GameProps) {
     const insights: string[] = [];
     const m = Math.pow(1 + RATE, 3), m3 = 1 + RATE;
     insights.push(
-      `Ahorraste ${money(s.deposited)} y terminaste con ${money(s.value)}: ${money(Math.max(0, interest))} los puso el interés compuesto. Cada $1 del año 1 se volvió $${m.toFixed(2)}; cada $1 del año 3, solo $${m3.toFixed(2)}: empezar temprano pesa más.`,
+      `Ahorraste ${money(s.deposited)} y terminaste con ${money(s.value)}: ${money(Math.max(0, interest))} los puso el interés, o sea tu dinero ganando dinero. Cada $1 que guardaste al inicio se volvió $${m.toFixed(2)}; uno que guardaste al final, solo $${m3.toFixed(2)}. Entre antes empiezas, mejor.`,
     );
     if (s.withdrew) {
-      insights.push(`Retiraste en el año ${s.withdrew.year}: perdiste ${money(s.withdrew.lost)} de crecimiento futuro (retiro de ${money(s.withdrew.amount)} + comisión).`);
+      insights.push(`Sacaste dinero en el año ${s.withdrew.year}: perdiste ${money(s.withdrew.lost)} que habrían seguido creciendo (lo que sacaste más lo que te cobraron).`);
     } else if (s.keptOffer) {
-      insights.push("Resististe la oferta imperdible y dejaste tu dinero trabajando: eso mantuvo intacto el efecto compuesto.");
+      insights.push("Aguantaste la oferta y dejaste tu dinero trabajando: por eso siguió creciendo.");
     }
     if (s.cashLoss > 0) {
-      insights.push(`Tu dinero en efectivo perdió ${s.cashLossPct}% de poder de compra por la inflación (${money(s.cashLoss)}). Un instrumento que gane más que la inflación lo habría protegido.`);
+      insights.push(`Como dejaste tu dinero guardado en efectivo, ahora te alcanza para ${s.cashLossPct}% menos cosas (${money(s.cashLoss)}), porque todo subió de precio. Ponerlo a trabajar lo habría cuidado.`);
     } else if (s.hedged) {
-      insights.push("Frente a la inflación elegiste un instrumento que la supera: tu poder de compra se protegió.");
+      insights.push("Cuando todo subió de precio, pusiste tu dinero a trabajar: por eso te siguió alcanzando para lo mismo.");
     }
     if (s.antPaid > 0) {
-      insights.push(`Los gastos hormiga te costaron ${money(s.antPaid)}, que invertidos serían ${money(s.antPaid + s.antLost)}. Los pequeños gastos también se componen.`);
+      insights.push(`Los gastos hormiga (cafecitos, antojitos) te costaron ${money(s.antPaid)}. Si los hubieras ahorrado, ahora serían ${money(s.antPaid + s.antLost)}. Lo chiquito también suma.`);
     }
     const result: GameResult = {
       game: "hurry",
@@ -380,7 +380,7 @@ export default function Game({ onFinish }: GameProps) {
         <div className="text-xs text-slate-400">ahorrado {money(v.deposited)} · interés {money(Math.max(0, v.value - v.deposited))}</div>
         {v.phase === "yearEnd" && (
           <div className="mt-1 font-bold text-amber-300" style={{ animation: "pop .3s" }}>
-            🎉 Fin del año {v.year + 1}: +{Math.round(RATE * 100)}% de interés compuesto (+{money(v.yearEndTo - v.yearEndFrom)})
+            🎉 Fin del año {v.year + 1}: tu ahorro creció {Math.round(RATE * 100)}% (+{money(v.yearEndTo - v.yearEndFrom)})
           </div>
         )}
         {v.parts.map((p) => (
@@ -420,8 +420,8 @@ export default function Game({ onFinish }: GameProps) {
 
       {v.phase === "intro" && (
         <p className="rounded-lg bg-slate-900 p-3 text-sm text-slate-300">
-          Machaca <b>ESPACIO</b> (o toca el botón) para ahorrar. Son 3 años de 20 s: al final de cada año tu alcancía gana
-          {" "}{Math.round(RATE * 100)}% de interés compuesto. Habrá eventos: decide con <b>A</b> o <b>B</b>.
+          Aprieta <b>ESPACIO</b> (o toca el botón) para ahorrar. Son 3 años de 20 segundos: al final de cada año tu ahorro crece
+          {" "}{Math.round(RATE * 100)}% solito. Van a salir sorpresas: elige con <b>A</b> o <b>B</b>.
         </p>
       )}
 
@@ -431,16 +431,16 @@ export default function Game({ onFinish }: GameProps) {
           <div className="w-full max-w-md rounded-2xl border-2 border-amber-400 bg-slate-900 p-5 text-center" style={{ animation: "pop .25s" }}>
             {v.event === "inflation" && (<>
               <div className="text-6xl">📈</div>
-              <h2 className="mt-2 text-2xl font-black text-amber-300">¡INFLACIÓN!</h2>
-              <p className="mt-1 text-sm text-slate-300">Los precios suben. Lo que guardas en efectivo compra cada vez menos.</p>
-              <Opt k="A" label="Guardar en efectivo 💵" sub="Pierdes ~10% de poder de compra" onClick={() => choose("A")} />
-              <Opt k="B" label="Meter a un instrumento 📊" sub="Rinde más que la inflación" onClick={() => choose("B")} />
+              <h2 className="mt-2 text-2xl font-black text-amber-300">¡TODO SE PUSO MÁS CARO!</h2>
+              <p className="mt-1 text-sm text-slate-300">Los precios suben. El dinero que tienes guardado en efectivo alcanza para menos cosas.</p>
+              <Opt k="A" label="Dejarlo guardado en efectivo 💵" sub="Te alcanza para ~10% menos cosas" onClick={() => choose("A")} />
+              <Opt k="B" label="Ponerlo a trabajar 📊" sub="Crece más rápido de lo que suben los precios" onClick={() => choose("B")} />
             </>)}
             {v.event === "offer" && (<>
               <div className="text-6xl">🏷️</div>
               <h2 className="mt-2 text-2xl font-black text-amber-300">¡OFERTA IMPERDIBLE!</h2>
-              <p className="mt-1 text-sm text-slate-300">Una consola 🎮 con 50% de descuento. Puedes retirar la mitad de tu alcancía ({money(v.value * 0.5)}).</p>
-              <Opt k="A" label="Retirar y comprar 🎮" sub="Comisión 10% y rompes el compuesto" onClick={() => choose("A")} />
+              <p className="mt-1 text-sm text-slate-300">Una consola 🎮 con 50% de descuento. Puedes sacar la mitad de tu alcancía ({money(v.value * 0.5)}).</p>
+              <Opt k="A" label="Sacar el dinero y comprar 🎮" sub="Te cobran 10% y esa lana deja de crecer" onClick={() => choose("A")} />
               <Opt k="B" label="Dejarlo crecer 🌱" sub="Tu dinero sigue trabajando" onClick={() => choose("B")} />
             </>)}
             {v.event === "ant" && (<>
@@ -468,7 +468,7 @@ export default function Game({ onFinish }: GameProps) {
           </p>
           {v.withdrew && (
             <p className="mt-1 text-center text-sm text-rose-300">
-              Si no hubieras retirado {money(v.withdrew.amount)}, tendrías {money(v.value + v.withdrew.amount * Math.pow(1 + RATE, YEARS - (v.withdrew.year - 1)))}.
+              Si no hubieras sacado {money(v.withdrew.amount)}, tendrías {money(v.value + v.withdrew.amount * Math.pow(1 + RATE, YEARS - (v.withdrew.year - 1)))}.
             </p>
           )}
           <button onClick={finish} className="mt-3 w-full rounded-xl bg-emerald-500 py-3 text-lg font-black text-slate-950">

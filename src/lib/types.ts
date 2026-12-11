@@ -1,6 +1,6 @@
 // Contrato compartido por los 3 minijuegos. NO romper estas firmas sin avisar al lead.
 
-export type GameId = "slice" | "hurry" | "supermarket";
+export type GameId = "aventura" | "slice" | "hurry" | "supermarket";
 
 export interface GameMeta {
   id: GameId;

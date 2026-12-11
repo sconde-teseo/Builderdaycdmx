@@ -1,28 +1,14 @@
 import type { GameMeta } from "./types";
 
+// Un solo juego con 3 rondas. Los minijuegos sueltos (slice, hurry, supermarket) siguen
+// existiendo como rutas, pero ya no salen en el menú.
 export const GAMES: GameMeta[] = [
   {
-    id: "slice",
-    title: "Slice Market",
-    tagline: "Corta las buenas inversiones, esquiva las estafas.",
-    lesson: "Diversificar y detectar riesgo",
-    emoji: "🔪",
-    href: "/play/slice",
-  },
-  {
-    id: "hurry",
-    title: "Hurry Spam",
-    tagline: "Machaca la barra espaciadora y haz crecer tu ahorro.",
-    lesson: "Interés compuesto e inflación",
-    emoji: "⚡",
-    href: "/play/hurry",
-  },
-  {
-    id: "supermarket",
-    title: "SuperMarket Crazy",
-    tagline: "5 rondas de eventos locos. Reparte bien tu dinero.",
-    lesson: "Probabilidad, riesgo y retorno",
-    emoji: "🛒",
-    href: "/play/supermarket",
+    id: "aventura",
+    title: "Tu primera lana",
+    tagline: "Te cae tu primer aguinaldo. 3 partes, una historia, cero examen.",
+    lesson: "Cuidar tu dinero de estafas, gastos y sustos",
+    emoji: "💸",
+    href: "/play/aventura",
   },
 ];

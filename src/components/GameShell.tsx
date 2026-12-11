@@ -41,10 +41,10 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
     return (
       <main className="mx-auto max-w-xl p-6 text-center">
         <h1 className="text-3xl font-bold">{title}</h1>
-        <p className="mt-4 text-6xl font-black text-emerald-400">{result.score}</p>
+        <p className="mt-4 text-7xl font-black text-grad">{result.score}</p>
         <p className="text-sm text-slate-400">puntos</p>
         {board && (
-          <div className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-4 text-left">
+          <div className="mt-6 glass rounded-3xl p-4 text-left">
             <h2 className="text-center text-xl font-black">
               {place === 1 ? "🏆 ¡Ganaste a los bots!" : `Quedaste en el lugar ${place} de ${board.length}`}
             </h2>
@@ -52,7 +52,7 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
               {board.map((r, i) => (
                 <li
                   key={r.name}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${r.me ? "bg-emerald-500/20 ring-1 ring-emerald-400" : "bg-slate-800"}`}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${r.me ? "bg-gradient-to-r from-emerald-400/25 to-cyan-400/10 ring-1 ring-emerald-400/50" : "bg-white/5"}`}
                 >
                   <span>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}.`} {r.emoji} {r.me ? `${r.name} (tú)` : r.name}</span>
                   <b className="text-emerald-400">{r.score}</b>
@@ -63,7 +63,7 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
         )}
         <ul className="mt-6 space-y-2 text-left">
           {result.insights.map((t, i) => (
-            <li key={i} className="rounded-lg bg-slate-800 p-3">💡 {t}</li>
+            <li key={i} className="glass rounded-xl p-3">💡 {t}</li>
           ))}
         </ul>
         {!vsBots && (
@@ -72,9 +72,9 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
           </div>
         )}
         <div className="mt-6 flex justify-center gap-3">
-          <button className="rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-slate-950"
+          <button className="btn-grad rounded-xl px-6 py-2.5"
             onClick={() => { setResult(null); setRun((n) => n + 1); }}>Jugar otra vez</button>
-          <Link className="rounded-lg bg-slate-700 px-5 py-2" href={room ? `/sala/${room}` : "/"}>
+          <Link className="btn-soft rounded-xl px-6 py-2.5" href={room ? `/sala/${room}` : "/"}>
             {room ? "Volver a la sala" : "Menú"}
           </Link>
         </div>
@@ -91,7 +91,7 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
         )}
         {vsBots && <p className="mt-2 text-sm text-emerald-400">🤖 Jugarás contra 4 bots</p>}
         <input
-          className="mt-6 w-full rounded-lg bg-slate-800 p-3 text-center"
+          className="mt-6 w-full glass rounded-xl p-3 text-center outline-none focus:border-emerald-400/60"
           placeholder="Tu nombre"
           maxLength={24}
           value={name}
@@ -100,7 +100,7 @@ function Shell({ title, Game }: { title: string; Game: ComponentType<GameProps> 
         />
         <button
           disabled={!name.trim()}
-          className="mt-4 w-full rounded-lg bg-emerald-500 py-3 font-semibold text-slate-950 disabled:opacity-40"
+          className="btn-grad mt-4 w-full rounded-xl py-3"
           onClick={begin}
         >Empezar</button>
       </main>
